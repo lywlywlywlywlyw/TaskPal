@@ -1,0 +1,39 @@
+# TaskPal 应用配置示例
+# 使用：复制为同目录下的 config.yaml（backend/app/config.yaml）后按需修改；
+# 不创建 config.yaml 时使用代码内默认值。密钥仍走项目根目录 .env。
+
+agent:
+  name: TaskPal            # 助手名称（界面称呼）
+  system_prompt: ""        # 自定义系统提示词；留空用内置默认
+  temperature: 0.7         # 推理参数（仅真实模型生效）
+  max_tokens: 4096
+  max_turns: 50            # 单轮任务的最大工具循环次数
+  compact_limit: 60000     # 上下文 prompt token 超过该值时自动压缩摘要
+  recent_keep: 16          # 压缩时保留的最近消息条数
+
+permission:
+  mode: default            # 全局默认（会话内可在右栏设置卡随时切换）：
+                           #   readonly  = 只读（只允许查看/搜索）
+                           #   workspace = 仅工作区修改（命令/子代理仍确认）
+                           #   default   = 危险先确认（推荐）
+                           #   full      = 完全权限（不询问，慎用）
+
+retry:
+  max: 4                   # 网络/5xx/429 错误最大重试次数（指数退避）
+  base: 2.0                # 退避基数（秒）
+
+price:
+  in: 2.0                  # 输入单价（元/百万 token），费用估算用；.env 的 PRICE_IN 优先
+  out: 8.0
+
+shell:
+  timeout: 60              # run_command 默认超时（秒）
+
+tools:
+  max_read_size: 512000    # read_file 盲读（不带分页）的字节上限
+  read_limit: 60000        # read_file 单次输出字符上限（分页提示）
+  bash_limit: 30000        # run_command 输出截断长度
+  max_hits: 200            # grep 最多命中条数
+  clip_limit: 40000        # 工具结果交回模型前的截断长度
+  diff_echo_lines: 40      # edit_file 回显改动行数
+  track_files: true        # 读改门禁（读过才能改、改动后需重读）

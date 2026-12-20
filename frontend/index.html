@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskPal · 本地 AI 工作助手</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f6a5f'/%3E%3Crect x='7' y='7.5' width='13' height='17' rx='3' fill='none' stroke='%23fdf1e0' stroke-width='2'/%3E%3Cpath d='M10 12h7M10 16h7M10 20h4' stroke='%23fdf1e0' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M18 21.5l2.6 2.6L26 18.5' stroke='%23d98324' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=20260320f">
+</head>
+<body>
+<div class="app">
+
+  <!-- 左：会话列表 -->
+  <aside class="col col-left" id="left-col">
+    <div class="panel-head">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#0f6a5f"/>
+          <rect x="7" y="7.5" width="13" height="17" rx="3" fill="none" stroke="#fdf1e0" stroke-width="2"/>
+          <path d="M10 12h7M10 16h7M10 20h4" stroke="#fdf1e0" stroke-width="2" stroke-linecap="round"/>
+          <path d="M18 21.5l2.6 2.6L26 18.5" stroke="#d98324" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <b>TaskPal</b>
+      </div>
+      <button class="btn primary sm" id="btn-new">＋ 新会话</button>
+    </div>
+    <div class="panel-body sessions" id="sessions"></div>
+    <div class="panel-foot muted" id="model-info">…</div>
+  </aside>
+
+  <!-- 中：欢迎页 / 对话 -->
+  <main class="col col-mid">
+    <!-- 欢迎页 -->
+    <div class="welcome" id="welcome">
+      <svg class="welcome-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#0f6a5f"/>
+        <rect x="7" y="7.5" width="13" height="17" rx="3" fill="none" stroke="#fdf1e0" stroke-width="2"/>
+        <path d="M10 12h7M10 16h7M10 20h4" stroke="#fdf1e0" stroke-width="2" stroke-linecap="round"/>
+        <path d="M18 21.5l2.6 2.6L26 18.5" stroke="#d98324" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1>TaskPal，<em>我帮你</em></h1>
+      <div class="chips">
+        <span class="chip active">📌 办公</span><span class="chip">⌨ 开发</span><span class="chip">🎨 设计</span>
+      </div>
+      <div class="ws-picker">
+        <span class="ws-label">工作区</span>
+        <button class="model-chip ws-chip big" id="ws-pick" title="选择本次会话的工作区">
+          <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M1.5 4.5A1.5 1.5 0 0 1 3 3h3l1.5 1.5H13a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 13 13.5H3a1.5 1.5 0 0 1-1.5-1.5v-8.5z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          <span id="ws-pick-name">默认 workspace</span><span class="caret">▾</span>
+        </button>
+        <div class="model-menu ws-menu" id="ws-pick-menu" hidden></div>
+      </div>
+      <div class="examples">
+        <button class="example" data-q="看看工作区里有哪些文件"><span>看看工作区里有哪些文件</span><span class="arrow">↗</span></button>
+        <button class="example" data-q="帮我写文件，内容是今天的待办"><span>帮我写一份今日待办</span><span class="arrow">↗</span></button>
+        <button class="example" data-q="运行命令看看工作区里有什么文件"><span>运行命令查看工作区</span><span class="arrow">↗</span></button>
+        <button class="example" data-q="帮我写一份学习笔记，主题是 Agent 权限系统"><span>写一份 Agent 学习笔记</span><span class="arrow">↗</span></button>
+      </div>
+    </div>
+
+    <!-- 对话视图 -->
+    <div class="chat" id="chat" hidden>
+      <div class="mid-head">
+        <span class="title" id="session-title">新会话</span>
+        <div class="model-switch ws-switch">
+          <button class="model-chip ws-chip" id="ws-chip" title="当前工作区（点击切换）">
+            <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M1.5 4.5A1.5 1.5 0 0 1 3 3h3l1.5 1.5H13a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 13 13.5H3a1.5 1.5 0 0 1-1.5-1.5v-8.5z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+            <span id="ws-chip-name">工作区</span><span class="caret">▾</span>
+          </button>
+          <div class="model-menu ws-menu" id="ws-menu" hidden></div>
+        </div>
+        <span class="meta" id="conn"><span class="dot off"></span> 未连接</span>
+        <button class="btn ghost sm" id="btn-clear" title="清空当前会话消息显示">清屏</button>
+      </div>
+      <div class="messages" id="messages"></div>
+    </div>
+
+    <div class="composer">
+      <div class="inner">
+        <div class="input-row">
+          <textarea id="input" rows="1" placeholder="今天帮你做些什么？Enter 发送，Shift+Enter 换行"></textarea>
+          <button class="btn ghost" id="btn-stop" hidden title="中断">■</button>
+          <button class="btn primary round" id="btn-send" title="发送">➤</button>
+        </div>
+        <div class="tips">
+          <div class="model-switch">
+            <button class="model-chip" id="model-chip" title="切换模型">
+              <span class="m-dot"></span><span id="model-chip-name">模型</span><span class="caret">▾</span>
+            </button>
+            <div class="model-menu" id="model-menu" hidden></div>
+          </div>
+          <span id="status"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 右：任务与统计 -->
+  <aside class="col col-right" id="right-col">
+    <div class="panel-head"><h2>本次运行</h2><span class="muted sm-text" id="run-state"></span></div>
+    <div class="panel-body">
+      <div class="card">
+        <div class="hd"><span>任务清单</span><span id="task-count">0</span></div>
+        <div class="bd" id="tasks"><div class="empty-hint">暂无任务</div></div>
+      </div>
+      <div class="card">
+        <div class="hd"><span>用量</span><span id="cost-badge">—</span></div>
+        <div class="bd">
+          <div class="stat"><span>模型调用</span><b id="s-calls">0</b></div>
+          <div class="stat"><span>工具调用</span><b id="s-tools">0</b></div>
+          <div class="stat"><span>输入 tokens</span><b id="s-in">0</b></div>
+          <div class="stat"><span>输出 tokens</span><b id="s-out">0</b></div>
+          <div class="stat"><span>缓存命中</span><b id="s-cache">0</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hd"><span>调用明细</span><span id="call-count">0</span></div>
+        <div class="bd"><div class="rows" id="calls"><div class="empty-hint">还没有记录</div></div></div>
+      </div>
+      <div class="card" id="perm-card">
+        <div class="hd"><span>设置</span></div>
+        <div class="bd">
+          <div class="stat"><span>权限模式</span><b id="perm-mode" class="safe">—</b></div>
+          <div class="perm-list" id="perm-list"></div>
+          <div class="stat"><span>模型</span><b id="perm-model">—</b></div>
+          <div class="hint">权限与提示词默认值在 <code>backend/app/config.yaml</code> 修改。</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- 确认 / 提问 模态 -->
+<div class="modal-mask" id="modal-mask" hidden>
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="js/lib/marked.min.js?v=20260320e"></script>
+<script src="js/app.js?v=20260320f"></script>
+</body>
+</html>

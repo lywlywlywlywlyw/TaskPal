@@ -1,0 +1,15 @@
+services:
+  taskpal:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-https://api.deepseek.com/v1}
+      - OPENAI_MODEL=${OPENAI_MODEL:-deepseek-chat}
+      - PRICE_IN=${PRICE_IN:-2}
+      - PRICE_OUT=${PRICE_OUT:-8}
+    volumes:
+      - ./data:/app/data # 会话状态与用量账本
+      - ./workspace:/app/workspace # 工具工作区产物
+    restart: unless-stopped

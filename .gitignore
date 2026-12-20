@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# TaskPal 运行时数据（会话状态持久化与工作区产物）
+data/
+workspace/
+
+# 上游参考仓库（仅本地学习对照用，不入库）
+reference/
+
+# 机密配置
+.env
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+Thumbs.db
+uv.lock.bak
