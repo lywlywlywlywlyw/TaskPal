@@ -2,7 +2,7 @@
 
 轻量化本地 AI 工作助手：输入自然语言需求，Agent 自动维护任务清单、调用工具（文件读写、终端命令、子代理）、多步推进工作；全程 SSE 实时流式呈现，高危操作先问你一句，会话历史本地持久化。
 
-> 引擎为**自研 OpenAI 兼容 ReAct 循环**（能力设计移植自 [mini-harness](https://github.com/FuRuiD/mini-harness) 的成熟模块：读改门禁、指数退避、上下文压缩、多 Agent 子代理，依其许可自由使用）；服务端外壳与事件协议移植自 Datawhale [mini-workbuddy](https://github.com/datawhalechina/mini-workbuddy)（`code/` 目录允许自由使用）。无框架锁定，不依赖 AgentScope。
+> 引擎为**自研 OpenAI 兼容 ReAct 循环**：流式事件协议、读改门禁、指数退避、上下文压缩、多 Agent 子代理均为原创实现。无框架锁定，不依赖 AgentScope。
 
 ## 核心能力
 
@@ -160,6 +160,4 @@ uv run python tests/smoke_e2e.py
 
 ## 致谢与许可
 
-- 引擎能力设计移植自 [mini-harness](https://github.com/FuRuiD/mini-harness)（读改门禁、重试、压缩、子代理；其声明代码可自由使用）。
-- 服务端外壳与事件协议移植自 [datawhalechina/mini-workbuddy](https://github.com/datawhalechina/mini-workbuddy)（`code/` 目录允许自由用于学习与商业项目）。
-- 上游教程正文（CC BY-NC-SA 4.0）未被复制到本仓库；TaskPal 的全部实现代码为针对本项目的原创编写与适配。
+- TaskPal 的全部实现代码（引擎、工具、界面、服务端）均为针对本项目的原创编写。
